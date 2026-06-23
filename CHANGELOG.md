@@ -3,6 +3,30 @@
 All notable changes to Hermes Workspace are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## v3.0.0 (MVP)
+
+### Removed
+- Electron desktop app (`electron/`, `electron-builder.config.cjs`, `electron:*` scripts)
+- macOS launchd plist (`macos/`)
+- HermesWorld multiplayer hub and community experiment screens (playground, agora, vt-capital, echo-studio)
+- 3D libraries (@react-three/*, three, postprocessing, ecctrl, framer-motion, motion, motion-dom, motion-utils)
+- PTY terminal feature (`src/server/terminal-sessions.ts`, `src/server/pty-helper.py`, Python3 from Dockerfile)
+- react-joyride onboarding tour
+- Dev-only configs (nix/, flake.nix, .vscode/, .devcontainer/, install.sh, dev-only scripts)
+- puppeteer-extra-plugin-stealth
+
+### Added
+- `deploy/akash/SDL.yaml` for Akash Network deployment with one persistent volume (10Gi beta3)
+- `deploy/akash/README.md` deployment guide
+- Legacy banner comment on `docker-compose.yml`
+- Migration section in root `README.md`
+
+### Notes
+- No backups in MVP (data lost on lease close — Litestream deferred to v2)
+- No custom domain (Akash default ingress only — Cloudflare Tunnel deferred to v2)
+- No workspace uploads volume (file browser is read-only of agent state)
+- Docker Compose users should pin to v2.x or migrate to Akash
+
 ## [Unreleased]
 
 ### Changed

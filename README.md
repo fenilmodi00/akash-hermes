@@ -574,6 +574,30 @@ does by default) or an existing gateway on another host.
 
 ---
 
+## Migration to v3 (Akash MVP)
+
+v3.0.0 introduces Akash Network deployment as the primary deployment target. Docker Compose is preserved as a legacy option for local development.
+
+**To migrate to Akash:**
+1. Follow the [Akash deployment guide](deploy/akash/README.md)
+2. Build and push your workspace image to GHCR
+3. Deploy the SDL to Akash testnet or mainnet
+
+**What changed:**
+- Electron desktop app removed — use PWA install instead
+- HermesWorld multiplayer and community experiment screens removed
+- 3D libraries removed (smaller image, faster builds)
+- PTY terminal removed (Python3 no longer needed in image)
+- Docker Compose preserved as legacy with a banner comment
+
+**What's deferred to v2:**
+- Litestream backups
+- Cloudflare Tunnel (custom domain)
+- AkashML/Nebius provider presets
+- Build flags for provider catalog restriction
+
+---
+
 ## 📱 Install as App (Recommended)
 
 Hermes Workspace is a **Progressive Web App (PWA)** — install it for the full native app experience with no browser chrome, keyboard shortcuts, and offline support.

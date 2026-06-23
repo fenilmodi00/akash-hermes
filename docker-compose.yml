@@ -1,3 +1,4 @@
+# Legacy — preserved for v2.x users. New deployments should use Akash (see deploy/akash/README.md). New feature work targets Akash; Docker Compose stays for local dev.
 # Hermes Workspace + Agent — Docker Compose Setup
 #
 # Requirements:

@@ -1,0 +1,155 @@
+# Hermes Workspace + Agent — Akash SDL (v3.0 MVP)
+#
+# --- COST ---
+# Estimated $10-15/month at current AKT prices. Pricing is in uakt/block
+# where 1 AKT = 1_000_000 uakt and a block is ~6s (~4,300,000 blocks/day).
+# Pricing assumptions (tune before deployment):
+#   agent:     250 uakt/block
+#   workspace: 200 uakt/block
+# Compute: 1 vCPU / 2Gi RAM each (total 2 vCPU / 4Gi RAM).
+# Storage:  2 x 1Gi ephemeral + 10Gi persistent (beta3 NVMe, shared).
+#
+# --- REQUIRED ENV VARS ---
+# Set these in a place akash tx reads at submit time (env, --from-file,
+# or shell-export). The SDL references them by name — Akash passes them
+# verbatim to the containers.
+#
+#   API_SERVER_KEY      shared auth between agent gateway (:8642) and workspace
+#   HERMES_PASSWORD     workspace session cookie secret (required for non-loopback)
+#   WORKSPACE_SHA       image tag for ghcr.io/outsourc-e/hermes-workspace:<sha>
+#   ONE provider key    e.g. OPENAI_API_KEY, OPENROUTER_API_KEY, GOOGLE_API_KEY
+#
+# --- MVP LIMITATIONS ---
+# - No backups: closing the lease deletes agent-data. Litestream is deferred to v2.
+# - No custom domain: workspace :3000 is published via Akash default ingress only.
+#   Cloudflare Tunnel + custom hostnames are deferred to v2.
+# - No workspace uploads volume: file browser is read-only view of agent state.
+#   The legacy `hermes-workspace-files` volume is intentionally NOT mounted.
+# - AkashML/Nebius provider presets, build flags, and direct API routing
+#   are deferred to v2. v3 ships ONE happy-path deployment.
+---
+version: "2.0"
+
+services:
+  agent:
+    image: nousresearch/hermes-agent:v0.4
+    command: ["gateway", "run"]
+    env:
+      # Bind inside the container so the workspace can reach the gateway
+      # over the Akash private network on agent:8642.
+      - API_SERVER_HOST=0.0.0.0
+      - API_SERVER_ENABLED=true
+      # Dashboard APIs on :9119 (private — workspace only, not global).
+      - HERMES_DASHBOARD=1
+      - HERMES_DASHBOARD_HOST=0.0.0.0
+      - HERMES_DASHBOARD_PORT=9119
+      # Shared gateway auth — must match API_SERVER_KEY on the workspace side.
+      - API_SERVER_KEY=${API_SERVER_KEY}
+      # Stable host UID so the persistent volume's owner matches on redeploy.
+      - HERMES_UID=10010
+      # Pass through whichever provider keys the operator sets. hermes-agent
+      # uses the one matching the provider configured at setup time.
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY:-}
+      - GOOGLE_API_KEY=${GOOGLE_API_KEY:-}
+    expose:
+      # Internal-only — workspace reaches the gateway over Akash's private network.
+      - port: 8642
+        to:
+          - service: workspace
+      # Internal-only — dashboard APIs (sessions, skills, config, jobs).
+      - port: 9119
+        to:
+          - service: workspace
+    params:
+      storage:
+        agent-data:
+          mount: /opt/data
+          readOnly: false
+
+  workspace:
+    image: ghcr.io/outsourc-e/hermes-workspace:${WORKSPACE_SHA}
+    env:
+      # Akash DNS for the agent service inside the lease.
+      - HERMES_API_URL=http://agent:8642
+      - HERMES_DASHBOARD_URL=http://agent:9119
+      # Must match API_SERVER_KEY on the agent side when that is set.
+      - HERMES_PASSWORD=${HERMES_PASSWORD}
+      - API_SERVER_KEY=${API_SERVER_KEY}
+      # Internal agent state — the agent owns writes; the workspace reads.
+      - HERMES_HOME=/home/workspace/.hermes
+      - HERMES_WORKSPACE_DIR=/home/workspace/.hermes
+      # Bind 0.0.0.0 so Akash ingress can reach it.
+      - HOST=0.0.0.0
+      # Akash default ingress is plain HTTP — disable the Secure cookie flag
+      # or browsers will silently drop the session cookie and login loops.
+      - COOKIE_SECURE=0
+    expose:
+      # Public — Akash default ingress routes the lease hostname to :3000.
+      # No `accept:` field: we take whatever hostname the lease provider assigns.
+      - port: 3000
+        as: 80
+        to:
+          - global: true
+    params:
+      storage:
+        agent-data:
+          mount: /home/workspace/.hermes
+          readOnly: true
+
+profiles:
+  compute:
+    agent:
+      resources:
+        cpu:
+          units: 1
+        memory:
+          size: 2Gi
+        storage:
+          # Ephemeral root filesystem (OS, temp files).
+          - size: 1Gi
+          # ONE persistent shared volume (10Gi NVMe beta3).
+          # Mounted by both services via params.storage.agent-data above.
+          - name: agent-data
+            size: 10Gi
+            attributes:
+              persistent: true
+              class: beta3
+    workspace:
+      resources:
+        cpu:
+          units: 1
+        memory:
+          size: 2Gi
+        storage:
+          - size: 1Gi
+          - name: agent-data
+            size: 10Gi
+            attributes:
+              persistent: true
+              class: beta3
+  placement:
+    akash:
+      attributes:
+        host: akash
+        feat-persistent-storage: "true"
+      signedBy:
+        anyOf:
+          - "akash1365yvmc4s7awdyj3n2sav7xfx76adc6dnmlx63"
+      pricing:
+        agent:
+          denom: uakt
+          amount: 250
+        workspace:
+          denom: uakt
+          amount: 200
+
+deployment:
+  agent:
+    akash:
+      profile: agent
+      count: 1
+  workspace:
+    akash:
+      profile: workspace
+      count: 1

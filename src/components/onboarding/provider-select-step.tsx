@@ -123,6 +123,24 @@ const PROVIDERS: Array<Provider> = [
     helpUrl: 'https://platform.openai.com/api-keys',
     helpLabel: 'Get API key →',
   },
+  {
+    id: 'nebius',
+    name: 'Nebius',
+    description: 'EU-hosted GPU inference, OpenAI-compatible endpoint',
+    logo: <OpenAILogo className="size-8" />,
+    placeholder: 'sk-nebius-...',
+    helpUrl: 'https://studio.nebius.ai/',
+    helpLabel: 'Get API key →',
+  },
+  {
+    id: 'akashml',
+    name: 'AkashML',
+    description: 'Decentralized GPU inference, OpenAI-compatible endpoint',
+    logo: <OpenAILogo className="size-8" />,
+    placeholder: 'sk-akash-...',
+    helpUrl: 'https://akashml.com/',
+    helpLabel: 'Get API key →',
+  },
 ]
 
 /* ── Component ── */

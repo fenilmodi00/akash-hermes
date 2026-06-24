@@ -95,6 +95,8 @@ export const HERMES_PROVIDER_CATALOG: Array<ProviderDef> = [
   { id: 'xiaomi', name: 'Xiaomi MiMo', kind: 'api_key', envKeys: ['XIAOMI_API_KEY'], models: [] },
   { id: 'ollama', name: 'Ollama', kind: 'local', envKeys: [], models: [] },
   { id: 'atomic-chat', name: 'Atomic Chat', kind: 'local', envKeys: [], models: [] },
+  { id: 'nebius', name: 'Nebius', kind: 'api_key', envKeys: ['NEBIUS_API_KEY'], models: [] },
+  { id: 'akashml', name: 'AkashML', kind: 'api_key', envKeys: ['AKASHML_API_KEY'], models: [] },
   { id: 'custom', name: 'Custom', kind: 'custom', envKeys: ['CUSTOM_API_KEY'], models: [] },
 ]
 

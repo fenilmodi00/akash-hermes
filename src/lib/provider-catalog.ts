@@ -157,6 +157,64 @@ export const PROVIDER_CATALOG: Array<ProviderInfo> = [
       2,
     ),
   },
+  {
+    id: 'nebius',
+    name: 'Nebius',
+    description: 'EU-hosted GPU inference for Llama, Qwen, DeepSeek and more. OpenAI-compatible.',
+    authTypes: ['api-key'],
+    docsUrl: 'https://studio.nebius.ai/',
+    configExample: JSON.stringify(
+      {
+        auth: {
+          profiles: {
+            'nebius:default': {
+              provider: 'nebius',
+              apiKey: 'sk-nebius-your-key-here',
+            },
+          },
+        },
+        custom_providers: [
+          {
+            name: 'nebius',
+            base_url: 'https://api.tokenfactory.nebius.com/v1',
+            api_key: 'sk-nebius-your-key-here',
+            api_mode: 'chat_completions',
+          },
+        ],
+      },
+      null,
+      2,
+    ),
+  },
+  {
+    id: 'akashml',
+    name: 'AkashML',
+    description: 'Decentralized GPU inference via Akash Network. OpenAI-compatible.',
+    authTypes: ['api-key'],
+    docsUrl: 'https://akashml.com/',
+    configExample: JSON.stringify(
+      {
+        auth: {
+          profiles: {
+            'akashml:default': {
+              provider: 'akashml',
+              apiKey: 'sk-akash-your-key-here',
+            },
+          },
+        },
+        custom_providers: [
+          {
+            name: 'akashml',
+            base_url: 'https://api.akashml.com/v1',
+            api_key: 'sk-akash-your-key-here',
+            api_mode: 'chat_completions',
+          },
+        ],
+      },
+      null,
+      2,
+    ),
+  },
 ]
 
 export function normalizeProviderId(value: string): string {

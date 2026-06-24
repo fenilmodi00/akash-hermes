@@ -114,7 +114,7 @@
 
 > Implementation + Test = ONE todo. Never separate.
 
-- [ ] 1. Minimal cuts (Electron, macOS, dev-only, HermesWorld, community screens, 3D libs, PTY, react-joyride, obsolete files)
+- [x] 1. Minimal cuts (Electron, macOS, dev-only, HermesWorld, community screens, 3D libs, PTY, react-joyride, obsolete files)
   What to do / Must NOT do: Delete `electron/main.cjs`, `electron/preload.cjs`, `electron/prod-server.cjs`, `electron/server-bundle.cjs`. Delete `electron-builder.config.cjs`. Delete `macos/com.hermes.workspace.plist.template`. Delete `nix/` (entire directory). Delete `flake.nix`, `flake.lock`. Delete `.vscode/`. Delete `.devcontainer/`. Delete `install.sh`. Delete `scripts/install-dashboard-service.sh`, `scripts/start-stable.sh`, `scripts/stop-stable.sh`, `scripts/start-hermes-workspace.ps1`. Delete `playground-ws-worker/` (entire directory). Delete `src/screens/playground/`, `src/screens/agora/`, `src/screens/vt-capital/`. Delete routes `src/routes/playground.tsx`, `src/routes/world.tsx`, `src/routes/hermes-world.tsx`, `src/routes/agora.tsx`, `src/routes/vt-capital.tsx`, `src/routes/echo-studio.tsx`. Delete `src/server/terminal-sessions.ts`, `src/server/pty-helper.py`. Delete `src/components/onboarding/tour-steps.tsx` (joyride consumer). Delete `OVERNIGHT-PR-SHAKEDOWN.md`. Remove from `package.json`: the `"main": "electron/main.cjs"` field; scripts `electron:dev`, `electron:build`, `electron:build:mac`, `electron:build:win`, `electron:bundle-server`; deps `electron-updater`, `electron`, `electron-builder`, `@react-three/drei`, `@react-three/fiber`, `@react-three/postprocessing`, `@react-three/rapier`, `ecctrl`, `framer-motion`, `motion`, `motion-dom`, `motion-utils`, `postprocessing`, `puppeteer-extra-plugin-stealth`, `react-joyride`, `three`. Remove from `.env.example`: `VITE_HERMESWORLD_ENABLED`, `VITE_PLAYGROUND_WS_URL`, `VITE_PLAYGROUND_STATS_URL`. Remove Python3 install from `Dockerfile:31-34` (PTY is gone, no longer needed). Do NOT touch any code under `src/server/` related to Conductor, dev swarm, workspace-daemon, OAuth, MCP, plugins-browser, profiles-browser, sessions, memory, skills, jobs, dashboard. Do NOT touch any other screen in `src/screens/` (agents, chat, dashboard, files, jobs, memory, mcp, settings, skills, tasks). Run `pnpm build` to regenerate `src/routeTree.gen.ts`.
   Parallelization: Wave 1 | Blocked by: — | Blocks: 3
   References (executor has NO interview context - be exhaustive): `package.json:9` (main field), `package.json:23-27` (electron scripts), `package.json:51` (electron-updater), `package.json:36-79` (3D libs + deps to remove), `package.json:93-94` (electron, electron-builder devDeps), `electron/main.cjs`, `electron/preload.cjs`, `electron/prod-server.cjs`, `electron/server-bundle.cjs`, `electron-builder.config.cjs`, `macos/com.hermes.workspace.plist.template`, `nix/`, `flake.nix`, `flake.lock`, `.vscode/`, `.devcontainer/`, `install.sh`, `scripts/install-dashboard-service.sh`, `scripts/start-stable.sh`, `scripts/stop-stable.sh`, `scripts/start-hermes-workspace.ps1`, `playground-ws-worker/`, `src/screens/playground/`, `src/screens/agora/`, `src/screens/vt-capital/`, `src/routes/playground.tsx`, `src/routes/world.tsx`, `src/routes/hermes-world.tsx`, `src/routes/agora.tsx`, `src/routes/vt-capital.tsx`, `src/routes/echo-studio.tsx`, `src/server/terminal-sessions.ts`, `src/server/pty-helper.py`, `src/components/onboarding/tour-steps.tsx`, `OVERNIGHT-PR-SHAKEDOWN.md`, `.env.example:136-142`, `Dockerfile:31-34`.
@@ -146,24 +146,23 @@
   QA scenarios (name the exact tool + invocation): happy: SDL valid YAML, two services, one persistent volume, ingress only on workspace, README complete, banners added. failure: YAML parse error → fix syntax; missing `class: beta3` → fix storage attribute; `global: true` on agent → fix.
   Commit: Y | feat(akash): add MVP SDL and deployment README
 
-- [ ] 3. Deploy SDL to Akash testnet + smoke verify
-  What to do / Must NOT do: Use the Akash CLI to deploy `deploy/akash/SDL.yaml` to the Akash testnet. Sequence:
-  1. Set up a test `.env` with at least one provider key (e.g., `OPENAI_API_KEY=test`), `HERMES_PASSWORD=test123`, `API_SERVER_KEY=test123`.
-  2. Build the workspace image locally with a placeholder SHA: `docker build -t ghcr.io/outsourc-e/hermes-workspace:dev-test .` (for testnet smoke; production uses CI-built images pinned to commit SHA).
-  3. `akash tx deployment create deploy/akash/SDL.yaml --from <test-key> --chain-id testnet --node https://rpc.testnet.akash.network:443`.
-  4. `akash query deployment list --owner <addr>` to confirm.
-  5. `akash market lease create` for chosen bids.
-  6. `akash provider lease-status` to get the ingress hostname.
-  7. Curl the workspace URL: `curl -fsSL http://<ingress-hostname>/` returns HTML containing "Hermes".
-  8. Verify `/api/connection-status` returns `mode != disconnected` after provider key injected.
-  9. Write a test session via the workspace UI (or via direct exec on workspace container writing to `/home/workspace/.hermes`). Trigger `akash tx deployment redeploy` and verify the file persists in the shared `agent-data` volume.
-
-  If steps 1-9 fail, fix the SDL and retry. Document the Akash testnet receipt in `.omo/evidence/task-3-akash-testnet-receipt.json`.
+- [ ] 3. Verify container Akash-compatibility (Docker build + container-to-container smoke)
+  What to do / Must NOT do: Verify the workspace and agent containers are fully compatible with Akash infrastructure — WITHOUT deploying to Akash testnet (no Akash CLI, no wallet, no testnet access). Sequence:
+  1. Build the workspace Docker image locally: `docker build -t ghcr.io/outsourc-e/hermes-workspace:dev-test .` — must succeed with the slimmed package.json (no Electron, no 3D libs, no Python3).
+  2. Run both containers via `docker compose up` (legacy compose, which mirrors the SDL's service topology). Verify both start successfully.
+  3. Curl the workspace: `curl -fsSL http://localhost:3000/` returns HTML containing "Hermes".
+  4. Curl the agent health: `curl -fsSL http://localhost:8642/health` returns `{"status":"ok"}`.
+  5. Verify container-to-container networking: workspace can reach agent at `http://hermes-agent:8642` (inspect workspace logs for `[gateway] Connected` or equivalent).
+  6. Verify persistent volume: write a test file to the shared volume, recreate containers, verify the file persists.
+  7. SDL structural validation: `python -c "import yaml; yaml.safe_load(open('deploy/akash/SDL.yaml'))"` exits 0; verify SDL env vars match docker-compose env vars (HERMES_API_URL, HERMES_DASHBOARD_URL, API_SERVER_KEY, HERMES_PASSWORD, COOKIE_SECURE, HERMES_UID, API_SERVER_HOST, API_SERVER_ENABLED, HERMES_DASHBOARD*).
+  8. Verify the Dockerfile no longer installs python3 and the image builds without it.
+  9. Document the compatibility receipt in `.omo/evidence/task-3-akash-compatibility.json`.
+  If steps 1-9 fail, fix the issue and retry.
   Parallelization: Wave 2 | Blocked by: 1, 2 | Blocks: —
-  References (executor has NO interview context - be exhaustive): Akash CLI docs (https://akash.network/docs/developers/deployment/cli/), `deploy/akash/SDL.yaml`, `deploy/akash/README.md`, `docker-compose.yml:37-128` for reference env var setup.
-  Acceptance criteria (agent-executable): deployment active on testnet (verified by `akash query deployment list`); ingress hostname returned by `akash provider lease-status`; workspace URL returns 200 and contains "Hermes" in HTML body; `/api/connection-status` returns `mode != disconnected` after provider key injected; persistent file in `/home/workspace/.hermes` survives `akash tx deployment redeploy` (proves shared volume works across restart). Evidence: `.omo/evidence/task-3-akash-testnet-receipt.json`, copy of `akash provider lease-status` output, copy of `/api/connection-status` response.
-  QA scenarios (name the exact tool + invocation): happy: full end-to-end deploy + smoke on Akash testnet. failure: deployment rejected → fix SDL; workspace unreachable → fix ingress; agent unreachable from workspace → fix internal DNS; persistent volume doesn't survive → fix storage mount paths.
-  Commit: N (CLI run; no commit; receipts go in `.omo/evidence/`)
+  References (executor has NO interview context - be exhaustive): `Dockerfile`, `docker-compose.yml:37-128` (mirrors SDL topology), `deploy/akash/SDL.yaml`, `deploy/akash/README.md`, `.env.example`.
+  Acceptance criteria (agent-executable): `docker build` exits 0 (image builds with slimmed deps); `docker compose up` starts both services without errors; `curl http://localhost:3000/` returns 200 + "Hermes" in HTML; `curl http://localhost:8642/health` returns ok; workspace logs show gateway connection; persistent file survives container recreation; SDL passes YAML validation and env var cross-check with docker-compose. Evidence: `.omo/evidence/task-3-akash-compatibility.json`, docker build output, docker compose logs, curl outputs.
+  QA scenarios (name the exact tool + invocation): happy: docker build + docker compose up + curl both endpoints + persistent volume test. failure: build fails → fix Dockerfile/deps; workspace can't reach agent → fix networking; volume doesn't persist → fix mount config.
+  Commit: N (verification run; no commit; receipts go in `.omo/evidence/`)
 
 ## Final verification wave
 

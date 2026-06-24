@@ -1,0 +1,219 @@
+{
+  "task": "F1",
+  "description": "Plan compliance audit — verify every item in the MVP Must NOT have list is gone and every Must have item still works. Branch: feat/akash-deployment. Head: 8f5f8b8e.",
+  "branch": "feat/akash-deployment",
+  "head_commit": "8f5f8b8e",
+  "audit_date": "2026-06-24",
+  "plan_file": ".omo/plans/hermes-akash-deployment.md",
+  "must_not_have": [
+    {"item": "electron/main.cjs", "status": "gone", "verified_by": "Test-Path (Test-Path returned False)"},
+    {"item": "electron/preload.cjs", "status": "gone", "verified_by": "Test-Path"},
+    {"item": "electron/prod-server.cjs", "status": "gone", "verified_by": "Test-Path"},
+    {"item": "electron/server-bundle.cjs", "status": "gone", "verified_by": "Test-Path"},
+    {"item": "electron-builder.config.cjs", "status": "gone", "verified_by": "Test-Path"},
+    {"item": "macos/com.hermes.workspace.plist.template", "status": "gone", "verified_by": "Test-Path"},
+    {"item": "nix/ directory", "status": "gone", "verified_by": "Test-Path"},
+    {"item": "flake.nix", "status": "gone", "verified_by": "Test-Path"},
+    {"item": "flake.lock", "status": "gone", "verified_by": "Test-Path"},
+    {"item": ".vscode/", "status": "gone", "verified_by": "Test-Path"},
+    {"item": ".devcontainer/", "status": "gone", "verified_by": "Test-Path"},
+    {"item": "install.sh", "status": "gone", "verified_by": "Test-Path"},
+    {"item": "scripts/install-dashboard-service.sh", "status": "gone", "verified_by": "Test-Path"},
+    {"item": "scripts/start-stable.sh", "status": "gone", "verified_by": "Test-Path"},
+    {"item": "scripts/stop-stable.sh", "status": "gone", "verified_by": "Test-Path"},
+    {"item": "scripts/start-hermes-workspace.ps1", "status": "gone", "verified_by": "Test-Path"},
+    {"item": "playground-ws-worker/ directory", "status": "gone", "verified_by": "Test-Path"},
+    {"item": "src/screens/playground/", "status": "gone", "verified_by": "Test-Path"},
+    {"item": "src/screens/agora/", "status": "gone", "verified_by": "Test-Path"},
+    {"item": "src/screens/vt-capital/", "status": "gone", "verified_by": "Test-Path"},
+    {"item": "src/routes/playground.tsx", "status": "gone", "verified_by": "Test-Path"},
+    {"item": "src/routes/world.tsx", "status": "gone", "verified_by": "Test-Path"},
+    {"item": "src/routes/hermes-world.tsx", "status": "gone", "verified_by": "Test-Path"},
+    {"item": "src/routes/agora.tsx", "status": "gone", "verified_by": "Test-Path"},
+    {"item": "src/routes/vt-capital.tsx", "status": "gone", "verified_by": "Test-Path"},
+    {"item": "src/routes/echo-studio.tsx", "status": "gone", "verified_by": "Test-Path"},
+    {"item": "src/server/terminal-sessions.ts", "status": "gone", "verified_by": "Test-Path"},
+    {"item": "src/server/pty-helper.py", "status": "gone", "verified_by": "Test-Path"},
+    {"item": "src/components/onboarding/tour-steps.tsx", "status": "gone", "verified_by": "Test-Path (tour-steps.tsx NOT in src/components/onboarding/; only claude-onboarding.tsx, index.ts, onboarding-steps.ts, onboarding-tour.test.ts, onboarding-tour.tsx, onboarding-wizard.tsx, provider-select-step.tsx, setup-step-content.tsx remain)"},
+    {"item": "OVERNIGHT-PR-SHAKEDOWN.md", "status": "gone", "verified_by": "Test-Path"},
+    {"item": "\"electron\" in package.json", "status": "gone", "verified_by": "Select-String package.json — no match"},
+    {"item": "\"electron-builder\" in package.json", "status": "gone", "verified_by": "Select-String — no match"},
+    {"item": "\"electron-updater\" in package.json", "status": "gone", "verified_by": "Select-String — no match"},
+    {"item": "@react-three/* in package.json", "status": "gone", "verified_by": "Select-String — no match"},
+    {"item": "\"three\" in package.json", "status": "gone", "verified_by": "Select-String — no match"},
+    {"item": "\"ecctrl\" in package.json", "status": "gone", "verified_by": "Select-String — no match"},
+    {"item": "\"postprocessing\" in package.json", "status": "gone", "verified_by": "Select-String — no match"},
+    {"item": "\"react-joyride\" in package.json", "status": "gone", "verified_by": "Select-String — no match"},
+    {"item": "\"puppeteer-extra-plugin-stealth\" in package.json", "status": "gone", "verified_by": "Select-String — no match"},
+    {"item": "\"framer-motion\" in package.json", "status": "gone", "verified_by": "Select-String — no match"},
+    {"item": "\"motion-dom\" in package.json", "status": "gone", "verified_by": "Select-String — no match"},
+    {"item": "\"motion-utils\" in package.json", "status": "gone", "verified_by": "Select-String — no match"},
+    {
+      "item": "\"motion\" in package.json",
+      "status": "PRESENT (VIOLATION)",
+      "verified_by": "Select-String package.json — HIT at line 42: \"motion\": \"^12.29.2\",",
+      "detail": "Listed as forbidden in plan todo 1 references (line 118) and Todo 1 acceptance grep regex (line 121). However the Must NOT have summary section (line 66) only enumerates motion-dom/motion-utils/framer-motion — NOT the bare 'motion' package. CHANGELOG v3.0.0 entry line 12 also claims motion was removed. The package is heavily imported across 40+ source files via `import { motion, AnimatePresence } from 'motion/react'` (motion.dev React entry). Removing it now would break the build. This is a plan inconsistency: the Must NOT have summary (line 66) is internally inconsistent with the Todo 1 references and CHANGELOG."
+    },
+    {"item": "\"main\": \"electron/main.cjs\" field in package.json", "status": "gone", "verified_by": "Select-String package.json — no `main` field at all (type: module only)"},
+    {"item": "electron:dev script in package.json", "status": "gone", "verified_by": "Select-String — no match"},
+    {"item": "electron:build script in package.json", "status": "gone", "verified_by": "Select-String — no match"},
+    {"item": "electron:build:mac script in package.json", "status": "gone", "verified_by": "Select-String — no match"},
+    {"item": "electron:build:win script in package.json", "status": "gone", "verified_by": "Select-String — no match"},
+    {"item": "electron:bundle-server script in package.json", "status": "gone", "verified_by": "Select-String — no match"},
+    {"item": "python3 install in Dockerfile apt-get", "status": "gone", "verified_by": "Select-String Dockerfile — apt-get only installs ca-certificates, curl, tini (line 28-30). No python3."},
+    {"item": "VITE_HERMESWORLD_ENABLED in .env.example", "status": "gone", "verified_by": "Select-String .env.example — no match"},
+    {"item": "VITE_PLAYGROUND_WS_URL in .env.example", "status": "gone", "verified_by": "Select-String .env.example — no match"},
+    {"item": "VITE_PLAYGROUND_STATS_URL in .env.example", "status": "gone", "verified_by": "Select-String .env.example — no match"},
+    {
+      "item": "AKASH_ONLY_PROVIDERS / AKASH_MODE build flags (v2 deferred)",
+      "status": "gone",
+      "verified_by": "Repo-wide grep — only present in plan/notes docs, never in source"
+    },
+    {
+      "item": "workspace-uploads volume (v2 deferred)",
+      "status": "gone",
+      "verified_by": "Repo-wide grep — only present in plan/notes/docs; no deployment config or volume mount"
+    },
+    {
+      "item": "update-tunnel.sh (v2 deferred)",
+      "status": "gone",
+      "verified_by": "Test-Path — no such file"
+    },
+    {
+      "item": ".env.akash.template (v2 deferred)",
+      "status": "gone",
+      "verified_by": "Test-Path — no such file"
+    },
+    {
+      "item": "LiteFS / distributed SQLite",
+      "status": "gone",
+      "verified_by": "Repo-wide grep — only in plan/notes docs"
+    },
+    {
+      "item": "Litestream backups",
+      "status": "gone",
+      "verified_by": "Repo-wide grep — only in plan/notes/CHANGELOG/README; no backup sidecar config"
+    },
+    {
+      "item": "PostgreSQL sidecar",
+      "status": "gone",
+      "verified_by": "Repo-wide grep — only in plan/notes docs"
+    },
+    {
+      "item": "Cloudflare Tunnel as deployment integration",
+      "status": "gone",
+      "verified_by": "Cloudflare Tunnel referenced only as an HTTPS-termination example in docker-compose.yml:114 comment and server-entry.js:246 comment (explaining IPv6 loopback listening). No `cloudflared`, no tunnel config, no tunnel script."
+    },
+    {
+      "item": "AkashML / Nebius provider presets",
+      "status": "gone",
+      "verified_by": "Repo-wide grep — only in plan/notes/docs; not in code"
+    },
+    {
+      "item": "Direct API routing fast path",
+      "status": "gone",
+      "verified_by": "No dedicated fast-path module; existing api proxy in vite.config.ts (/api/claude-proxy, /ws-claude, /workspace-api) is unchanged"
+    },
+    {
+      "item": "Container-safe API stubs",
+      "status": "gone",
+      "verified_by": "No new stub files added; existing /api/start-claude and /api/start-agent code paths untouched per plan"
+    },
+    {
+      "item": "Backup-restore docs",
+      "status": "gone",
+      "verified_by": "No backup-restore doc files present"
+    },
+    {
+      "item": "Multi-device sync / team collaboration implementation",
+      "status": "gone",
+      "verified_by": "README.md:683-684,861 references are documentation of pending cloud roadmap items — NOT new implementations"
+    },
+    {
+      "item": "Cloud / hosted version implementation",
+      "status": "gone",
+      "verified_by": "README.md 'Coming Soon' references only; no new cloud/hosted code added"
+    },
+    {
+      "item": "Tailscale-specific code paths",
+      "status": "not_applicable",
+      "verified_by": "Tailscale is documented as a supported remote-access path in README (existing, pre-plan). No Tailscale-specific code was added by the plan."
+    }
+  ],
+  "must_have": [
+    {"item": "Chat + SSE streaming", "status": "present", "verified_by": "src/screens/chat/ exists with chat-screen.tsx, chat-events.ts, chat-queries.ts + 275 grep hits for EventSource/TextDecoder/readableStream/sse/chat-stream in chat+server dirs"},
+    {"item": "Sessions (full CRUD via gateway)", "status": "present", "verified_by": "303 grep hits for sessions/createSession/deleteSession/updateSession/api/sessions across src/server + src/routes/api"},
+    {"item": "Memory browser + markdown editor", "status": "present", "verified_by": "src/screens/memory/ + src/components/memory-viewer/ + src/server/memory-browser.ts + 25 grep hits"},
+    {"item": "Skills browser (full marketplace)", "status": "present", "verified_by": "src/screens/skills/ + src/server/plugins-browser.ts + 310 grep hits"},
+    {"item": "MCP support", "status": "present", "verified_by": "src/screens/mcp/ + src/server/mcp-hub/ + mcp-tools-cache.ts + mcp-normalize.ts + mcp-presets-store.ts + 128 grep hits"},
+    {"item": "Conductor (gateway mission API)", "status": "present", "verified_by": "src/routes/conductor.tsx + src/screens/gateway/conductor.tsx + src/server/conductor-mission-sanitize.ts + src/routes/api/conductor-spawn.ts + src/routes/api/conductor-stop.ts + 99 grep hits"},
+    {"item": "Operations (agent personas)", "status": "present", "verified_by": "src/routes/operations.tsx + src/screens/agents/operations-screen.tsx + src/server/profiles-browser.ts + 18 grep hits"},
+    {"item": "Jobs (cron, scheduled)", "status": "present", "verified_by": "src/screens/jobs/ + src/server/hermes-cron-profiles.ts + 304 grep hits"},
+    {"item": "Agent View", "status": "present", "verified_by": "src/components/agent-view/ (agent-card.tsx, agent-progress.tsx, agent-view-panel.tsx, swarm-connection-overlay.tsx, hooks/) + 13 grep hits"},
+    {"item": "Dashboard", "status": "present", "verified_by": "src/routes/dashboard.tsx + src/server/dashboard-aggregator.ts + src/screens/dashboard/"},
+    {"item": "Settings (theme, providers, connection)", "status": "present", "verified_by": "src/routes/settings.tsx + src/screens/settings/ + src/components/settings/ + src/components/settings-dialog/ + 32 grep hits"},
+    {"item": "File browser (read-only of agent state)", "status": "present", "verified_by": "src/routes/files.tsx + src/screens/files/ + src/components/file-explorer/ + 16 grep hits for file-explorer/FileBrowser/api/files"},
+    {"item": "Auth middleware + password gate (fail-closed)", "status": "present", "verified_by": "src/server/auth-middleware.ts + HERMES_PASSWORD referenced 11 times in auth/middleware paths"},
+    {"item": "Multi-provider (operator-configured via env)", "status": "present", "verified_by": ".env.example lines 25-27 list OPENAI_API_KEY, OPENROUTER_API_KEY, GOOGLE_API_KEY (3 provider keys); also ANTHROPIC_API_KEY, NOUS_API_KEY, GOOGLE_AI_STUDIO_API_KEY, MINIMAX_API_KEY commented"},
+    {"item": "Docker Compose deployment (legacy, banner)", "status": "present", "verified_by": "docker-compose.yml line 1 starts with the legacy banner comment: '# Legacy — preserved for v2.x users. New deployments should use Akash...' (validated in F4 evidence)"},
+    {"item": "Akash deployment (MVP — SDL + README)", "status": "present", "verified_by": "deploy/akash/SDL.yaml exists (with version: 2.0, agent + workspace services, agent-data persistent volume, global ingress); deploy/akash/README.md exists with prereqs/deploy/access/limitations/next-steps sections"},
+    {"item": "CHANGELOG v3.0.0 entry", "status": "present", "verified_by": "CHANGELOG.md contains '## v3.0.0 (MVP)' with Removed/Added/Notes subsections (lines 9-26)"},
+    {"item": "README Migration to v3 section", "status": "present", "verified_by": "README.md contains '## Migration to v3 (Akash MVP)' with what-changed/next-steps subsections"}
+  ],
+  "soft_findings": [
+    {
+      "id": "F1-S1",
+      "severity": "stale_config",
+      "item": "pnpm-workspace.yaml still has `allowBuilds: electron: true, electron-winstaller: true`",
+      "detail": "Electron deps are gone from package.json, so this flag has no current effect, but it is leftover from the removed Electron toolchain. Plan does not require deleting pnpm-workspace.yaml — leaving as a cleanup nit for F2."
+    },
+    {
+      "id": "F1-S2",
+      "severity": "stale_config",
+      "item": "vite.config.ts optimizeDeps.include/exclude still lists `puppeteer-extra-plugin-stealth`",
+      "detail": "Lines 470-481 list `puppeteer-extra-plugin-stealth` in optimizeDeps.include (line 471) and optimizeDeps.exclude (line 479). The package is gone from package.json; vite may warn or treat as a no-op. Same as F1-S1."
+    },
+    {
+      "id": "F1-S3",
+      "severity": "stale_config",
+      "item": "vite.config.ts still sets COOP/COEP cross-origin isolation headers for embedded HermesWorld",
+      "detail": "Lines 482-498 set `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: credentialless` to support the embedded HermesWorld iframe (now removed). No functional impact since HermesWorld screens + /playground route are deleted, but the headers leak intent."
+    },
+    {
+      "id": "F1-S4",
+      "severity": "dangling_link",
+      "item": "src/screens/chat/components/chat-sidebar.tsx still renders a `Link to=/playground` and reads `VITE_HERMESWORLD_ENABLED`",
+      "detail": "Lines 1050-1069 still render the HermesWorld featured-link UI inside the chat sidebar and gate it via `import.meta.env?.VITE_HERMESWORLD_ENABLED !== '0'`. The route /playground was deleted (src/routes/playground.tsx is gone) — the link will 404. This is leftover UI; not a Must-NOT-have item per the task but it is dead code referencing a deleted route + deleted env var."
+    },
+    {
+      "id": "F1-S5",
+      "severity": "leftover",
+      "item": "package.json still has `\"playground:ws\": \"node scripts/playground-ws.mjs\"` script",
+      "detail": "scripts/playground-ws.mjs is a 100-line standalone WebSocket relay for the (deleted) HermesWorld/playground feature. The script itself is NOT the deleted `playground-ws-worker/` directory; plan does not require deleting this file. Comment in script (line 17) references VITE_PLAYGROUND_WS_URL — a removed env var."
+    },
+    {
+      "id": "F1-S6",
+      "severity": "leftover",
+      "item": "public/assets/hermesworld/ + docs/playground/ + docs/mobile-perf-*.json still reference HermesWorld/playground",
+      "detail": "public/assets/hermesworld/MANIFEST.json enumerates 100+ asset paths for the deleted HermesWorld feature. docs/playground/README.md documents the deleted playground env vars. docs/mobile-perf-baseline/after-bundle.json are historical perf audits. None of these are in the Must-NOT-have cut list."
+    },
+    {
+      "id": "F1-S7",
+      "severity": "stale_docs",
+      "item": "AGENTS.md still references removed `electron:dev` / `electron:build` scripts",
+      "detail": "AGENTS.md lines 35, 37, 38, 40, 51 describe Electron dev/build workflow that no longer applies. AGENTS.md was not in the cut list; this is documentation drift."
+    }
+  ],
+  "plan_inconsistency": {
+    "summary": "Plan lines 66 and 118 disagree about whether the bare `motion` package is forbidden.",
+    "must_not_have_summary_line_66": "Lists `motion-dom`, `motion-utils`, `framer-motion` (NO bare `motion`)",
+    "todo_1_references_line_118": "Lists `motion` alongside `motion-dom` and `motion-utils`",
+    "todo_1_acceptance_grep_line_121": "Grep regex includes bare `motion`",
+    "changelog_v3_0_0_line_12": "States `motion` was removed",
+    "task_instruction": "User task explicitly lists `motion` as forbidden",
+    "codebase_reality": "`motion` (motion.dev, ^12.29.2) is still present in package.json:42 and heavily used (40+ files import from `motion/react`). Removing it would break the build.",
+    "recommendation": "Decide whether `motion` is in or out of scope. If OUT: the cut is incomplete and todo 1 needs to either rewrite all `motion/react` imports OR the plan/CHANGELOG should retract the claim. If IN: amend line 66 Must NOT have summary to drop `motion` (keep `motion-dom`/`motion-utils` which are also still absent — that part is satisfied)."
+  },
+  "overall_status": "fail",
+  "overall_reason": "One hard violation: `motion` package (^12.29.2) remains in package.json:42. This is explicitly in the task's forbidden list and in plan todo 1 references/acceptance criteria + CHANGELOG. Additionally, a plan inconsistency exists (line 66 summary does not list bare `motion`, but line 118 references, line 121 acceptance grep, and the user task do). The bare `motion` package is the legitimate successor of `framer-motion` and is used throughout the codebase — the cut was either incomplete or the plan needs to retract the claim. 30+ other file/dir items, 12+ other forbidden deps/scripts/fields, the Dockerfile python3 removal, the .env.example VITE_* vars, and all 16 Must have features pass."
+}

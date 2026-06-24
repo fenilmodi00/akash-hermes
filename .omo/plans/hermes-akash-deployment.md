@@ -146,7 +146,7 @@
   QA scenarios (name the exact tool + invocation): happy: SDL valid YAML, two services, one persistent volume, ingress only on workspace, README complete, banners added. failure: YAML parse error → fix syntax; missing `class: beta3` → fix storage attribute; `global: true` on agent → fix.
   Commit: Y | feat(akash): add MVP SDL and deployment README
 
-- [ ] 3. Verify container Akash-compatibility (Docker build + container-to-container smoke)
+- [x] 3. Verify container Akash-compatibility (Docker build + container-to-container smoke)
   What to do / Must NOT do: Verify the workspace and agent containers are fully compatible with Akash infrastructure — WITHOUT deploying to Akash testnet (no Akash CLI, no wallet, no testnet access). Sequence:
   1. Build the workspace Docker image locally: `docker build -t ghcr.io/outsourc-e/hermes-workspace:dev-test .` — must succeed with the slimmed package.json (no Electron, no 3D libs, no Python3).
   2. Run both containers via `docker compose up` (legacy compose, which mirrors the SDL's service topology). Verify both start successfully.

@@ -9,7 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Electron desktop app (`electron/`, `electron-builder.config.cjs`, `electron:*` scripts)
 - macOS launchd plist (`macos/`)
 - HermesWorld multiplayer hub and community experiment screens (playground, agora, vt-capital, echo-studio)
-- 3D libraries (@react-three/*, three, postprocessing, ecctrl, framer-motion, motion, motion-dom, motion-utils)
+- 3D libraries (@react-three/*, three, postprocessing, ecctrl, framer-motion, motion-dom, motion-utils)
 - PTY terminal feature (`src/server/terminal-sessions.ts`, `src/server/pty-helper.py`, Python3 from Dockerfile)
 - react-joyride onboarding tour
 - Dev-only configs (nix/, flake.nix, .vscode/, .devcontainer/, install.sh, dev-only scripts)

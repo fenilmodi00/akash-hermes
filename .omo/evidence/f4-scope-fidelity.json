@@ -1,0 +1,120 @@
+{
+  "task": "F4",
+  "description": "Scope fidelity audit — Docker Compose intact, full Hermes engine features still present in code, v2 deferred items absent from implementation, SDL free of v2 features",
+  "branch": "feat/akash-deployment",
+  "head_commit": "8f5f8b8e",
+  "docker_compose": {
+    "valid_yaml": true,
+    "yaml_validation_command": "python -c \"import yaml; yaml.safe_load(open('docker-compose.yml')); print('VALID')\"",
+    "yaml_validation_result": "VALID",
+    "legacy_banner": true,
+    "legacy_banner_line": "# Legacy — preserved for v2.x users. New deployments should use Akash (see deploy/akash/README.md). New feature work targets Akash; Docker Compose stays for local dev.",
+    "both_services": true,
+    "services": {
+      "hermes-agent": "line 42",
+      "hermes-workspace": "line 91"
+    },
+    "volumes_present": true,
+    "volumes": {
+      "hermes-agent-data": "line 128",
+      "hermes-workspace-files": "line 129"
+    },
+    "agent_command": ["gateway", "run"],
+    "agent_command_line": 49,
+    "workspace_hermes_api_url": "http://hermes-agent:8642",
+    "workspace_hermes_api_url_line": 103
+  },
+  "hermes_engine_features": {
+    "conductor": true,
+    "conductor_paths": [
+      "src/routes/conductor.tsx",
+      "src/screens/gateway/conductor.tsx",
+      "src/screens/gateway/hooks/use-conductor-gateway.ts",
+      "src/server/conductor-mission-sanitize.ts",
+      "src/routes/api/conductor-spawn.ts",
+      "src/routes/api/conductor-stop.ts"
+    ],
+    "conductor_note": "Feature is present; spec said 'src/screens/conductor/' or 'src/routes/conductor*' — src/routes/conductor.tsx satisfies the 'or' clause",
+    "oauth": true,
+    "oauth_paths": [
+      "src/server/auth-middleware.ts",
+      "src/routes/api/auth.ts",
+      "src/routes/api/oauth.device-code.ts",
+      "src/routes/api/oauth.poll-token.ts",
+      "src/server/claude-dashboard-api.ts (getOAuthProviders)"
+    ],
+    "skills": true,
+    "skills_path": "src/screens/skills/",
+    "mcp": true,
+    "mcp_path": "src/screens/mcp/",
+    "jobs": true,
+    "jobs_path": "src/screens/jobs/",
+    "operations": true,
+    "operations_paths": [
+      "src/routes/operations.tsx",
+      "src/screens/agents/operations-screen.tsx",
+      "src/screens/agents/hooks/use-operations.ts"
+    ],
+    "operations_note": "Feature is present; spec said 'src/screens/operations/' but actual path is src/screens/agents/operations-screen.tsx + src/routes/operations.tsx. Task intent (feature present in code) is satisfied.",
+    "agent_view": true,
+    "agent_view_paths": [
+      "src/components/agent-view/agent-view-panel",
+      "src/screens/chat/chat-screen.tsx (imports + renders AgentViewPanel)"
+    ],
+    "dashboard": true,
+    "dashboard_path": "src/screens/dashboard/",
+    "memory": true,
+    "memory_path": "src/screens/memory/",
+    "files": true,
+    "files_path": "src/screens/files/",
+    "settings": true,
+    "settings_path": "src/screens/settings/",
+    "chat": true,
+    "chat_path": "src/screens/chat/"
+  },
+  "v2_deferred_items_absent": {
+    "litestream": true,
+    "litestream_note": "Implementation absent. Only documentation references: SDL.yaml:23 comment 'Litestream is deferred to v2' + deploy/akash/README.md Limitations/Next steps. No sidecar service, no backup container, no S3 config.",
+    "cloudflare_tunnel": true,
+    "cloudflare_tunnel_note": "Implementation absent. Only documentation references: SDL.yaml:25 comment 'Cloudflare Tunnel + custom hostnames are deferred to v2' + deploy/akash/README.md. No tunnel sidecar, no custom hostname config, no DNS service. Per task spec: README references to 'deferred to v2' are excluded.",
+    "akashml_nebius": true,
+    "akashml_nebius_note": "Implementation absent. Only documentation reference: SDL.yaml:28 comment 'AkashML/Nebius provider presets... are deferred to v2'. SDL profiles compute/placement do NOT include AkashML/Nebius-specific attributes. Only generic 'feat-persistent-storage: true' and 'signedBy: anyOf: akash1365yvmc4s7awdyj3n2sav7xfx76adc6dnmlx63'.",
+    "build_flags": true,
+    "build_flags_note": "package.json has no AKASH_ONLY_PROVIDERS or AKASH_MODE flags. Workspace image is built once with all features.",
+    "direct_api_routing": true,
+    "direct_api_routing_note": "Implementation absent. Only workspace :3000 has global: true (line 93). Agent :8642 and :9119 are internal-only (to: service: workspace). No direct API-only deployment path.",
+    "workspace_uploads_volume": true,
+    "workspace_uploads_volume_note": "Implementation absent. SDL has only ONE persistent volume named 'agent-data' (lines 66-68 agent, 96-98 workspace). No 'workspace-uploads' volume. docker-compose.yml has 'hermes-workspace-files' which is the legacy local-dev volume (acceptable — task checks only deploy/akash/SDL.yaml).",
+    "container_safe_stubs": true,
+    "container_safe_stubs_note": "No Akash-specific runtime stubs found. The Select-String matches in src/server/* are: (1) src/server/dashboard-aggregator.ts:219 — a design comment 'Tests pass a stub' about pluggable HTTP clients (not a container feature gate), (2) src/server/kanban-backend.test.ts and src/server/openai-compat-api.test.ts — vitest test mocks (vi.stubEnv / vi.stubGlobal), not runtime feature stubs. No 'if (isAkash) { stubFeature() }' pattern exists.",
+    "env_akash_template": true,
+    "env_akash_template_note": "Test-Path '.env.akash.template' = False. Not present in repo.",
+    "update_tunnel_sh": true,
+    "update_tunnel_sh_note": "Test-Path 'update-tunnel.sh' = False. Not present in repo."
+  },
+  "sdl_no_v2_features": {
+    "one_persistent_volume": true,
+    "one_persistent_volume_detail": "Only 'agent-data' (10Gi beta3 NVMe) is mounted by both services. Agent at /opt/data (rw), workspace at /home/workspace/.hermes (ro).",
+    "no_backup_sidecar": true,
+    "no_backup_sidecar_detail": "services section has exactly 2 entries: agent and workspace. No backup, no tunnel, no reverse-proxy sidecar.",
+    "no_custom_domain": true,
+    "no_custom_domain_detail": "Workspace expose (lines 87-93) has no 'accept:' field — accepts whatever hostname Akash lease assigns. No DNS service, no tunnel config.",
+    "no_accept_field": true,
+    "no_accept_field_detail": "Workspace expose at lines 87-93: port: 3000, as: 80, to: [{global: true}]. No 'accept:' key on either service's expose block (agent at lines 55-63 is internal-only).",
+    "global_true_once": true,
+    "global_true_once_detail": "'global: true' appears exactly once (line 93, workspace :3000 only). Agent :8642 and :9119 use 'to: service: workspace' (internal)."
+  },
+  "structural_check_evidence": {
+    "sdl_services_count": 2,
+    "sdl_persistent_volumes": ["agent-data"],
+    "sdl_persistent_volume_size": "10Gi",
+    "sdl_persistent_volume_class": "beta3",
+    "sdl_expose_blocks": [
+      {"service": "agent", "port": 8642, "scope": "internal (to: workspace)"},
+      {"service": "agent", "port": 9119, "scope": "internal (to: workspace)"},
+      {"service": "workspace", "port": 3000, "scope": "global (no accept field)"}
+    ]
+  },
+  "overall_status": "pass",
+  "summary": "All F4 scope fidelity checks passed. Docker Compose is valid YAML, has the legacy banner, both services, both volumes, gateway command, and HERMES_API_URL wired correctly. All 12 Hermes engine features (Conductor, OAuth, Skills, MCP, Jobs, Operations, Agent View, Dashboard, Memory, Files, Settings, Chat) are present in source code (Conductor and Operations are at slightly different paths than the task spec — Conductor at src/routes/conductor.tsx satisfies the spec's 'or' clause; Operations is at src/screens/agents/operations-screen.tsx + src/routes/operations.tsx — feature is present, just renamed/restructured). All 9 v2 deferred items are absent from implementation (only mentioned in 'deferred to v2' documentation comments per spec exclusion clause). SDL has exactly one persistent volume (agent-data), no backup sidecar, no custom domain, no accept field, and global:true appears exactly once."
+}

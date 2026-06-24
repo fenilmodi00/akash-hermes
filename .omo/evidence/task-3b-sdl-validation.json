@@ -1,0 +1,145 @@
+{
+  "task": "3b",
+  "description": "SDL structural validation + env var cross-check",
+  "branch": "feat/akash-deployment",
+  "files_validated": {
+    "sdl": "deploy/akash/SDL.yaml",
+    "compose": "docker-compose.yml"
+  },
+  "yaml_valid": true,
+  "version": "2.0",
+  "services": ["agent", "workspace"],
+  "global_count": 1,
+  "persistent_volume": {
+    "name": "agent-data",
+    "size": "10Gi",
+    "class": "beta3",
+    "persistent": true,
+    "agent_mount": "/opt/data (RW)",
+    "workspace_mount": "/home/workspace/.hermes (RO)"
+  },
+  "placement": "feat-persistent-storage: true",
+  "pricing": {"agent": "250 uakt", "workspace": "200 uakt"},
+  "structural_checks": {
+    "check_1_version": {"status": "PASS", "detail": "version='2.0'"},
+    "check_2_services": {"status": "PASS", "detail": "services=['agent', 'workspace'] (exact match)"},
+    "check_3_agent_expose": {"status": "PASS", "detail": "agent exposes 8642 + 9119 both to service:workspace (no global)"},
+    "check_4_workspace_expose": {"status": "PASS", "detail": "workspace exposes 3000 with global: true (port: 3000, as: 80)"},
+    "check_5_global_once": {"status": "PASS", "detail": "global_count=1 (workspace :3000 only)"},
+    "check_6_agent_data_in_storage": {"status": "PASS", "detail": "agent-data present in both services' params.storage"},
+    "check_7_agent_mount": {"status": "PASS", "detail": "agent mounts agent-data at /opt/data, readOnly=false"},
+    "check_8_workspace_mount": {"status": "PASS", "detail": "workspace mounts agent-data at /home/workspace/.hermes, readOnly=true"},
+    "check_9_compute_profiles": {"status": "PASS", "detail": "both profiles compute have agent-data 10Gi / beta3 / persistent:true"},
+    "check_10_placement": {"status": "PASS", "detail": "placement has feat-persistent-storage='true' (plus host=akash)"},
+    "check_11_pricing": {"status": "PASS", "detail": "agent=250 uakt, workspace=200 uakt"},
+    "check_12_deployment": {"status": "PASS", "detail": "both services deployed count=1 with correct profile refs"}
+  },
+  "env_var_crosscheck": {
+    "agent": {
+      "matched": [
+        "OPENAI_API_KEY",
+        "OPENROUTER_API_KEY",
+        "GOOGLE_API_KEY",
+        "HERMES_UID",
+        "HERMES_DASHBOARD",
+        "HERMES_DASHBOARD_HOST",
+        "HERMES_DASHBOARD_PORT",
+        "API_SERVER_KEY",
+        "API_SERVER_HOST",
+        "API_SERVER_ENABLED"
+      ],
+      "differences": [
+        {
+          "var": "ANTHROPIC_API_KEY",
+          "status": "intentionally_omitted",
+          "reason": "SDL MVP ships only OPENAI/OPENROUTER/GOOGLE keys per SDL comment lines 20 and 50-54. ANTHROPIC_API_KEY is a legacy var from pre-v2 docker-compose; current hermes-agent uses the provider-matching key (per README line 67). Operator can add it via shell before deploy."
+        },
+        {
+          "var": "GROQ_API_KEY",
+          "status": "intentionally_omitted",
+          "reason": "Not in MVP key set; can be added in shell export before deploy"
+        },
+        {
+          "var": "MISTRAL_API_KEY",
+          "status": "intentionally_omitted",
+          "reason": "Not in MVP key set; can be added in shell export before deploy"
+        }
+      ],
+      "sdl_only": [],
+      "compose_env_file": ".env (loaded at container start; SDL has no env_file equivalent — operator sets vars via akash tx deployment send-manifest)"
+    },
+    "workspace": {
+      "matched": [
+        "HERMES_HOME",
+        "HERMES_API_URL",
+        "HERMES_DASHBOARD_URL",
+        "HERMES_PASSWORD",
+        "COOKIE_SECURE"
+      ],
+      "differences": [
+        {
+          "var": "HERMES_API_TOKEN",
+          "status": "substituted",
+          "reason": "Compose uses HERMES_API_TOKEN=${API_SERVER_KEY:-}. SDL uses API_SERVER_KEY=${API_SERVER_KEY} directly (workspace reads it as the same env name). Functionally equivalent — workspace auth token matches agent gateway key. Documented per task spec as intentional."
+        },
+        {
+          "var": "HERMES_WORKSPACE_DIR",
+          "status": "value_difference",
+          "compose_value": "/workspace",
+          "sdl_value": "/home/workspace/.hermes",
+          "reason": "SDL MVP deliberately omits the legacy hermes-workspace-files volume and reuses the agent-data RO mount as the workspace dir. Per SDL comment lines 79-81: 'Internal agent state — the agent owns writes; the workspace reads.' Compose has a separate upload volume at /workspace which is intentionally NOT mounted in SDL (see SDL README 'No workspace uploads volume' limitation)."
+        },
+        {
+          "var": "TRUST_PROXY",
+          "status": "intentionally_omitted",
+          "reason": "TRUST_PROXY only relevant behind a sanitizing reverse proxy. MVP uses Akash default ingress directly with no proxy in between; setting TRUST_PROXY=1 without a proxy would be unsafe (per README warning line 117-119). Correct to omit."
+        }
+      ],
+      "sdl_only": [
+        {
+          "var": "HOST",
+          "value": "0.0.0.0",
+          "reason": "Workspace bind addr for Akash ingress; compose uses image default (presumably 0.0.0.0 already, but SDL pins it explicitly per SDL comment line 82-83)"
+        },
+        {
+          "var": "API_SERVER_KEY",
+          "value": "${API_SERVER_KEY}",
+          "reason": "Workspace reads the same key the agent gateway uses; functionally replaces HERMES_API_TOKEN (see above)"
+        }
+      ],
+      "compose_env_file": ".env (SDL has no env_file; operator passes env via akash tx deployment send-manifest)"
+    },
+    "url_differences": {
+      "compose_workspace_to_agent": "http://hermes-agent:8642 / http://hermes-agent:9119 (Docker DNS service name)",
+      "sdl_workspace_to_agent": "http://agent:8642 / http://agent:9119 (Akash DNS service name)",
+      "status": "intentional",
+      "reason": "Akash resolves inter-service URLs by service name (not container name). SDL uses 'agent' because that is the SDL service key. Documented in task context as intentional and correct for Akash."
+    }
+  },
+  "volume_mount_crosscheck": {
+    "compose": {
+      "agent": "hermes-agent-data → /opt/data (RW)",
+      "workspace": "hermes-agent-data → /home/workspace/.hermes (RW) + hermes-workspace-files → /workspace (RW)"
+    },
+    "sdl": {
+      "agent": "agent-data → /opt/data (RW, readOnly=false)",
+      "workspace": "agent-data → /home/workspace/.hermes (RO, readOnly=true)"
+    },
+    "agent_mount_matches": true,
+    "workspace_mount_paths_match": true,
+    "workspace_readonly_differs": {
+      "compose": "RW (workspace can write to agent state)",
+      "sdl": "RO (workspace reads agent state; agent owns writes)",
+      "status": "intentional_safer",
+      "reason": "SDL MVP enforces the agent-writes-workspace-reads invariant at the filesystem level (per SDL comment lines 79-81). Safer than compose's RW mount which can race with the agent."
+    },
+    "hermes_workspace_files_volume_omitted": {
+      "compose": "Mounts hermes-workspace-files at /workspace (legacy upload volume)",
+      "sdl": "NOT mounted",
+      "status": "intentional",
+      "reason": "SDL MVP limitation: file browser is read-only view of agent state. Upload/transfer/serve-user-content is out of scope (see SDL README 'No workspace uploads volume')."
+    }
+  },
+  "overall_status": "pass",
+  "summary": "All 12 structural checks PASS. Env var cross-check shows every critical env var is present in SDL with appropriate Akash-native substitutions: (1) workspace auth token uses API_SERVER_KEY instead of HERMES_API_TOKEN (functionally equivalent), (2) agent URL uses Akash DNS service name 'agent' instead of 'hermes-agent' (intentional), (3) workspace workspace dir reuses agent-data RO mount instead of a separate upload volume (intentional MVP simplification), (4) provider keys trimmed to OPENAI/OPENROUTER/GOOGLE per MVP (additional keys can be shell-exported at deploy time), (5) TRUST_PROXY omitted because no reverse proxy is in the Akash MVP path. Persistent volume, compute profiles, placement, pricing, and deployment count all match the SDL spec. SDL is structurally valid for Akash infrastructure."
+}

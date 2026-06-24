@@ -1,0 +1,11 @@
+{
+  "build_status": "success",
+  "image_size_mb": "282 MB",
+  "build_command": "docker build -t ghcr.io/outsourc-e/hermes-workspace:dev-test .",
+  "notes": "Build succeeded after adding packageManager:pnpm@10.6.5 and pnpm.onlyBuiltDependencies to package.json. Image size reduced from ~553MB (old) to 282MB (49% reduction).",
+  "description": "Docker image build verification",
+  "task": "3a",
+  "python3_present": false,
+  "electron_present": false,
+  "image_size_bytes": 295250568
+}

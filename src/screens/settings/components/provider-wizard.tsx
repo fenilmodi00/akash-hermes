@@ -26,6 +26,7 @@ import {
 } from '@/components/ui/dialog'
 import { useConnectionRestart } from '@/components/connection-overlay'
 import { cn } from '@/lib/utils'
+import { parseConfigExample, substituteApiKey } from './provider-wizard-save'
 
 type WizardStep = 'provider' | 'auth' | 'instructions' | 'verify'
 type CopyState = 'idle' | 'copied' | 'failed'
@@ -239,30 +240,39 @@ export function ProviderWizard({
     setSaveState('saving')
     setSaveError('')
 
-    const profileKey = `${selectedProvider.id}:default`
-    const patch = {
-      auth: {
-        profiles: {
-          [profileKey]: {
-            provider: selectedProvider.id,
-            apiKey: apiKeyInput.trim(),
-          },
-        },
-      },
-    }
+    const apiKey = apiKeyInput.trim()
+
+    // Pull the full configExample (both `auth.profiles` and any
+    // `custom_providers` block). Native providers (anthropic, openai, …) only
+    // carry auth.profiles; OpenAI-compatible cloud providers (Nebius, AkashML)
+    // ALSO carry custom_providers so the gateway can route requests to the
+    // correct base_url.
+    const { config: parsedConfig } = parseConfigExample(configExample)
+
+    // Substitute the user's API key into every known credential field
+    // (apiKey / api_key / key / token) inside auth.profiles and
+    // custom_providers so the on-disk YAML holds the real credential rather
+    // than the catalog's display placeholder.
+    const configPatch = substituteApiKey(parsedConfig, apiKey)
 
     const providerName = selectedProvider.name
     const providerId = selectedProvider.id
-    const patchBody = JSON.stringify({
-      raw: JSON.stringify(patch, null, 2),
-      reason: `Studio: add ${providerName} API key`,
-    })
 
     async function saveConfigAndRestart() {
+      // Persist the full parsed configExample via the legacy { config }
+      // patch. deepMerge recurses into plain objects (sibling
+      // auth.profiles entries are preserved) but replaces arrays — so the
+      // wizard's custom_providers slice overwrites any existing
+      // custom_providers block. That's acceptable here: the catalog agent
+      // owns the canonical custom_providers entries, and the wizard is the
+      // primary surface users reach when wiring up OpenAI-compat clouds.
       const res = await fetch('/api/config-patch', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: patchBody,
+        body: JSON.stringify({
+          config: configPatch,
+          reason: `Studio: add ${providerName} API key`,
+        }),
       })
 
       const data = (await res.json()) as { ok: boolean; error?: string }

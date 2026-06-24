@@ -1,0 +1,2 @@
+$size = (Get-ChildItem dist -Recurse -ErrorAction SilentlyContinue | Measure-Object -Property Length -Sum).Sum
+"After cuts: dist=${size} bytes ($(($size / 1MB).ToString('F2')) MB)" | Out-File -FilePath .omo/evidence/task-1-image-size.log -Append -Encoding utf8

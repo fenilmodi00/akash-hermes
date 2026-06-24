@@ -1,0 +1,15 @@
+{
+  "schema_version": 2,
+  "active_work_id": "hermes-akash-deployment",
+  "works": {
+    "hermes-akash-deployment": {
+      "work_id": "hermes-akash-deployment",
+      "active_plan": ".omo/plans/hermes-akash-deployment.md",
+      "plan_name": "hermes-akash-deployment",
+      "session_ids": ["ses_10ab83bc0ffeoMeK35iAtCcO8g"],
+      "status": "active",
+      "worktree_path": null,
+      "started_at": "2026-06-23T18:00:00.000Z"
+    }
+  }
+}

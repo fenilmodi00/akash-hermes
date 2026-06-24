@@ -4,7 +4,6 @@ import {
   BrainIcon,
   Building01Icon,
   Cancel01Icon,
-  Castle02Icon,
   Chat01Icon,
   Clock01Icon,
   CommandLineIcon,
@@ -26,7 +25,6 @@ import {
   selectChatProfileDisplayName,
   useChatSettingsStore,
 } from '@/hooks/use-chat-settings'
-import { useSettingsStore } from '@/hooks/use-settings'
 
 export const MOBILE_HAMBURGER_NAV_ITEMS = [
   {
@@ -42,13 +40,6 @@ export const MOBILE_HAMBURGER_NAV_ITEMS = [
     icon: DashboardSquare01Icon,
     to: '/dashboard',
     match: (p: string) => p.startsWith('/dashboard'),
-  },
-  {
-    id: 'playground',
-    label: 'HermesWorld',
-    icon: Castle02Icon,
-    to: '/playground',
-    match: (p: string) => p.startsWith('/playground'),
   },
   {
     id: 'terminal',
@@ -85,14 +76,6 @@ export const MOBILE_HAMBURGER_NAV_ITEMS = [
     to: '/swarm',
     match: (p: string) => p === '/swarm' || p.startsWith('/swarm2'),
   },
-  {
-    id: 'echo-studio',
-    label: 'Echo Studio',
-    icon: Rocket01Icon,
-    to: '/echo-studio',
-    match: (p: string) => p.startsWith('/echo-studio'),
-  },
-
   {
     id: 'memory',
     label: 'Memory',
@@ -167,12 +150,7 @@ export function MobileHamburgerMenu() {
   const navigate = useNavigate()
   const pathname = useRouterState({ select: (s) => s.location.pathname })
   const profileDisplayName = useChatSettingsStore(selectChatProfileDisplayName)
-  const echoStudioEnabled = useSettingsStore(
-    (state) => state.settings.experimentalEchoStudio,
-  )
-  const visibleNavItems = MOBILE_HAMBURGER_NAV_ITEMS.filter(
-    (item) => item.id !== 'echo-studio' || echoStudioEnabled,
-  )
+  const visibleNavItems = MOBILE_HAMBURGER_NAV_ITEMS
   const isChatRoute =
     pathname.startsWith('/chat') || pathname === '/new' || pathname === '/'
 
